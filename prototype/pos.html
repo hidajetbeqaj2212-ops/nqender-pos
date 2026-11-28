@@ -116,10 +116,6 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
   .fcol{flex-direction:row; align-items:center; justify-content:space-evenly; gap:0; padding:0 12px}
   .fcol:not(.l){order:-1}
   .fcol:not(.l) .fr{justify-content:center}
-  .fr{flex-direction:column; gap:calc(6px * var(--z)); text-align:center}
-  .fr .tag{display:flex; align-items:center; min-height:calc(58px * var(--z))}
-  .ft .pill{display:none}
-  .fr.open .top,.fr.bill .top{justify-content:center; padding-top:0}
   .fcol.l{padding:0 0 0 12px; align-items:stretch}
   .ftabs{flex-direction:row; align-items:center; padding:0}
   .fcol.l .fbar,.fbar{margin:0; width:27%; height:auto; min-height:calc(104px * var(--z)); border-radius:16px 0 22px 0; align-self:stretch}
@@ -1580,7 +1576,7 @@ function fitFloor(){
   const f=document.querySelector('.floor'); if(!f) return;
   const top=f.getBoundingClientRect().top+scrollY, n=Math.max(1,f.querySelectorAll('.fcol:not(.l) .ft').length);
   const wide=innerWidth>720, pw=f.parentElement.clientWidth;
-  const byH=wide?(innerHeight-top-(document.querySelector('.terr')?78:20))/(2*(86+70)+16):(innerHeight-top-20)/(n*94+24), byW=wide?(pw-36)/(n*120):(pw-80)/(2*112+120);
+  const byH=wide?(innerHeight-top-(document.querySelector('.terr')?78:20))/(2*86+60):(innerHeight-top-20)/(n*94+24), byW=wide?(pw-36)/(n*120):(pw-80)/(2*112+120);
   const z=Math.max(wide?.85:.78,Math.min(wide?2.3:1.75,byH,byW)).toFixed(3);
   f.style.minHeight=wide?Math.max(300,innerHeight-top-(document.querySelector('.terr')?78:20))+'px':''; f.style.setProperty('--z',z); document.documentElement.style.setProperty('--z',z);
 }
