@@ -84,6 +84,40 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .t.free .no{color:#9ca3af}
 .t.free .meta{margin-top:auto}
 .t.open{background:var(--blue); color:#fff}
+/* floor plan: tables drawn as tables, laid out like the room (3 left above the bar, the rest on the right) */
+.floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; background:var(--card); border-radius:22px; padding:10px 22px 0; box-shadow:var(--sh); max-width:620px}
+.fcol{display:flex; flex-direction:column; align-items:center; gap:4px; padding-bottom:10px} .fcol.l{padding-bottom:0}
+.fcol.l{justify-content:flex-start}
+.fbar{margin-top:auto; align-self:stretch; margin-left:-22px; height:84px; border-radius:0 14px 0 20px; background:#2b2f36; color:#fff; display:grid; place-items:center; font-weight:800; letter-spacing:.02em}
+.ft{position:relative; width:112px; height:86px; flex:none; -webkit-tap-highlight-color:transparent}
+.ft .ch{position:absolute; background:#d6dbe2; border-radius:7px; transition:background .15s}
+.ft .c1,.ft .c2{width:30px; height:10px; left:41px} .ft .c1{top:1px} .ft .c2{bottom:1px}
+.ft .c3,.ft .c4{width:10px; height:30px; top:28px} .ft .c3{left:12px} .ft .c4{right:12px}
+.ft .top{position:absolute; left:25px; top:12px; width:62px; height:62px; border-radius:50%; background:var(--soft); border:2px solid #d6dbe2; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; transition:transform .12s, background .15s}
+.ft .top b{font-size:20px; font-weight:800}
+.ft .top em{font-style:normal; font-size:12px; font-weight:800; margin-top:2px}
+.ft .top small{font-size:10.5px; font-weight:700; opacity:.85}
+.ft:active .top{transform:scale(.95)}
+.ft.open .top{background:var(--blue); border-color:var(--blue); color:#fff} .ft.open .ch{background:#9db8f5}
+.ft.bill .top{background:var(--orange); border-color:var(--orange); color:#fff} .ft.bill .ch{background:#f7b98f}
+.ft.sel .top{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
+.ft.open.sel .top{background:var(--blue-2)}
+.ft.dim{opacity:.28}
+.terr{margin-top:14px; max-width:620px}
+.terr-h{width:100%; display:flex; align-items:center; gap:10px; background:var(--card); border-radius:14px; padding:14px 18px; box-shadow:var(--sh); font-weight:700; text-align:left}
+.terr-h small{color:var(--mute); font-weight:600}
+.terr-h .chev{margin-left:auto; transition:transform .2s} .terr-h[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.terr .grid{margin-top:12px}
+/* day close: what the bar earned today, on top */
+.cl-hero{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:24px; align-items:center; margin-bottom:16px}
+.clh-main span{color:var(--mute); font-weight:700}
+.clh-main b{display:block; font-size:44px; font-weight:800; letter-spacing:-.02em; line-height:1.1; margin:4px 0}
+.clh-main small{color:var(--ink-2); font-weight:600; font-size:14px}
+.clh-rows>div{display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-weight:600}
+.clh-rows>div:last-child{border:0}
+.clh-rows .net{font-size:18px; font-weight:800; padding-top:12px}
+.clh-rows .net b{color:var(--green)}
+@media (max-width:720px){ .cl-hero{grid-template-columns:1fr; gap:10px} .clh-main b{font-size:36px} .floor{gap:6px 10px; padding:10px 10px 0} .fbar{margin-left:-10px} .ft{transform:scale(.86); margin:-7px 0} }
 .t.bill{background:var(--orange); color:#fff}
 .t.open .st,.t.bill .st{background:rgba(255,255,255,.22); color:#fff}
 .t.open .meta,.t.bill .meta,.t.open .no,.t.bill .no{color:rgba(255,255,255,.8)}
@@ -1186,10 +1220,12 @@ function tablesView(){
     </button>`;
   };
   const F=(k,l)=>`<button class="f" data-filter="${k}" aria-pressed="${S.filter===k}">${l}<em>${c[k]}</em></button>`;
-  const zones=['Brenda','Terasa'].map(z=>{
-    const list=TABLES.filter(t=>t.z===z&&show(t.id));
-    return list.length?`<section class="zone"><h2>${z}</h2><div class="grid">${list.map(card).join('')}</div></section>`:'';
-  }).join('');
+  const ft=t=>{ const o=S.orders[t.id], st=status(t.id);
+    return `<button class="ft ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?' · '+fmt(total(o)):' · e lirë'}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b>${o?`<em>${fmt(total(o))}</em><small>${dur(o)}</small>`:''}</span></button>`; };
+  const ins=TABLES.filter(t=>t.z==='Brenda'), FL=Math.min(3,Math.floor(ins.length/2));
+  const ter=TABLES.filter(t=>t.z==='Terasa'), terBusy=ter.filter(t=>S.orders[t.id]).length, terList=ter.filter(t=>show(t.id));
+  const zones=`<section class="zone"><div class="floor"><div class="fcol l">${ins.slice(0,FL).map(ft).join('')}<div class="fbar">Bari</div></div><div class="fcol">${ins.slice(FL).map(ft).join('')}</div></div></section>`
+    +(ter.length?`<section class="terr"><button class="terr-h" data-act="terr" aria-expanded="${!!S.terr}">Terasa <small>${terBusy?`${terBusy} të zëna`:'e mbyllur për dimër'}</small><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${S.terr?(terList.length?`<div class="grid">${terList.map(card).join('')}</div>`:'<div class="empty">Asnjë tavolinë në këtë filtër.</div>'):''}</section>`:'');
   const accs=S.filter==='acct'?CFG.accounts:[];
   const accCard=a=>{ const o=S.orders[a.id], first=o&&o.rounds[0];
     return `<button class="acc ${o?'open':''} ${S.sel===a.id?'sel':''}" data-sel="${a.id}">
@@ -1201,7 +1237,7 @@ function tablesView(){
       <div class="th"><h1>Tavolinat</h1>
         <div class="filters">${F('all','Të gjitha')}${F('open','Të zëna')}${F('free','Të lira')}<button class="f facc" data-filter="acct" aria-pressed="${S.filter==='acct'}">Klientët${openAcc?`<em>${openAcc}</em>`:''}</button></div>
         <div class="th-r"><button class="take" data-act="qexp">${I.cart}Shto shpenzim</button><button class="take" data-open="take">${I.bag}Merr me veti</button></div></div>
-      ${S.filter==='acct'?accSec:(zones||'<div class="empty">Asnjë tavolinë në këtë filtër.</div>')}
+      ${S.filter==='acct'?accSec:zones}
     </div>${detail()}</div>`;
 }
 
@@ -1838,7 +1874,9 @@ function reportPDF(k){
   try{ doc.addImage(LOGO,'PNG',L,y,125,30); }catch(e){ txt("n'Qender",L,y+22,{s:20,b:1}); }
   txt('Raporti',Rr,y+12,{s:14,b:1,a:'right'}); txt(`${P.label} · gjeneruar ${dD(t)} ${hm(t)}`,Rr,y+28,{s:9,c:mute,a:'right'});
   y+=56; doc.setDrawColor(...line); doc.line(L,y,Rr,y); y+=20;
-  const K=[['Xhiro',fmt(tot),`${cur.length} fatura`],['Mesatarja ditore',fmt(tot/days),`${days} ditë`],['Shpenzime dhe paga',fmt(ex+wages),`${exp.length} shpenzime`],['Mbetja',fmt(tot-ex-wages),'xhiro - shpenzime - paga']];
+  const aOut=sum(exp.filter(e=>e.arka),e=>e.amount), aAdv=sum(led.filter(e=>e.type==='avans'&&e.arka!==false),e=>e.amount);
+  const K=k==='day'?[['Bari fitoi',fmt(tot),`${cur.length} fatura`],['Kesh',fmt(cash),`kartelë ${fmt(card)}`],['Nga arka',`-${fmt(aOut+aAdv)}`,'blerje dhe avanse'],['Mbetja e ditës',fmt(tot-aOut-aAdv),'fitoi - nga arka']]
+    :[['Xhiro',fmt(tot),`${cur.length} fatura`],['Mesatarja ditore',fmt(tot/days),`${days} ditë`],['Shpenzime dhe paga',fmt(ex+wages),`${exp.length} shpenzime`],['Mbetja',fmt(tot-ex-wages),'xhiro - shpenzime - paga']];
   const bw=(TW-30)/4; K.forEach(([l,v,sub],i)=>{ const x=L+i*(bw+10), dark=i===3; doc.setFillColor(...(dark?ink:[243,244,246])); doc.roundedRect(x,y,bw,62,6,6,'F'); txt(l,x+10,y+16,{s:8.5,c:dark?[199,203,211]:mute}); txt(v,x+10,y+36,{s:14,b:1,c:dark?[255,255,255]:ink}); txt(sub,x+10,y+52,{s:7.5,c:dark?[199,203,211]:mute}); });
   y+=86;
   const table=(title,cols,rows)=>{
@@ -1897,6 +1935,14 @@ function closeView(){
   const fromTxt=sod(D.from).getTime()===sod(t).getTime()?'sot në '+hm(D.from):dayLabel(D.from)+' '+hm(D.from);
   return `<div class="oh"><h1>Mbyll ditën</h1><span class="ahint ml-a">Hapur ${fromTxt} · ${esc(S.staff)}</span></div>
     ${openT.length?`<div class="warnb">${I.x}<span><b>${openT.length} ${openT.length===1?'tavolinë ka':'tavolina kanë'} porosi pa paguar</b> (${fmt(sum(openT,([,o])=>total(o)))}). Mbyllini para se ta mbyllni ditën, përndryshe kalojnë në ditën tjetër.</span></div>`:''}
+    <section class="box cl-hero">
+      <div class="clh-main"><span>Bari fitoi sot</span><b>${fmt(D.cash+D.card)}</b><small>Kesh ${fmt(D.cash)} · Kartelë ${fmt(D.card)} · ${D.sales.length} fatura</small></div>
+      <div class="clh-rows">
+        <div><span>Blerje nga arka</span><b>− ${fmt(D.out)}</b></div>
+        <div><span>Avanse nga arka</span><b>− ${fmt(D.adv)}</b></div>
+        <div class="net"><span>Mbetja e ditës</span><b>${fmt(D.cash+D.card-D.out-D.adv)}</b></div>
+      </div>
+    </section>
     <div class="clx">
       <section class="box cl-main">
         <h3>Arka</h3>
@@ -1913,7 +1959,7 @@ function closeView(){
         </div>
         <div class="cl-r"><span>Lëre në arkë për nesër<small>bëhet fondi i ditës tjetër</small></span><label class="ap cl-in"><input class="ai" id="cl-left" data-clf="left" inputmode="decimal" value="${left.toFixed(2).replace('.',',')}" aria-label="Lëre në arkë për nesër"><span>€</span></label></div>
         <div class="cl-tot soft"><span>Merr pronari</span><b>${taken==null?'—':fmt(taken)}</b></div>
-        <button class="btn pri full big" data-act="closeday" ${cnt==null?'disabled':''}>${I.print}Mbyll ditën dhe printo raportin</button>
+        <button class="btn pri full big" data-act="closeday" ${cnt==null?'disabled':''}>${I.print}Mbyll ditën · printo dhe shkarko raportin</button>
       </section>
       <div class="cl-side">
         <section class="box"><h3>Të tjera</h3>
@@ -1930,10 +1976,54 @@ function closeView(){
           ${row('Për t\'u porositur',low.length,'',low.length?low.slice(0,4).map(m=>`${esc(m.n)} (${Math.max(0,L[m.id].q)})`).join(', ')+(low.length>4?` +${low.length-4} të tjerë`:''):'gjithçka në rregull',true)}
         </section>`; })()}
         <section class="box"><h3>Ditët e mbyllura</h3>
-          <div class="hist">${closings().slice().reverse().slice(0,7).map(c=>`<div><span><b>${dayLabel(c.t)}</b><small>${hm(c.t)} · ${esc(c.by)} · xhiro ${fmt(c.cash+c.card)}</small></span><em class="${Math.abs(c.diff)<0.005?'ok':c.diff>0?'plus':'minus'}">${Math.abs(c.diff)<0.005?'Në rregull':(c.diff>0?'+ ':'− ')+fmt(Math.abs(c.diff))}</em><button class="rpr" data-reprint="${c.id}" aria-label="Printo përsëri">${I.print}</button></div>`).join('')||'<div class="empty">Ende asnjë ditë e mbyllur.</div>'}</div>
+          <div class="hist">${closings().slice().reverse().slice(0,7).map(c=>`<div><span><b>${dayLabel(c.t)}</b><small>${hm(c.t)} · ${esc(c.by)} · fitoi ${fmt(c.cash+c.card)} · mbetja ${fmt(c.cash+c.card-(c.out||0)-(c.adv||0))}</small></span><em class="${Math.abs(c.diff)<0.005?'ok':c.diff>0?'plus':'minus'}">${Math.abs(c.diff)<0.005?'Në rregull':(c.diff>0?'+ ':'− ')+fmt(Math.abs(c.diff))}</em><button class="rpr" data-cpdf="${c.id}" aria-label="Shkarko PDF">${I.dl}</button><button class="rpr" data-reprint="${c.id}" aria-label="Printo përsëri">${I.print}</button></div>`).join('')||'<div class="empty">Ende asnjë ditë e mbyllur.</div>'}</div>
         </section>
       </div>
     </div>`;
+}
+function closePDF(c){
+  const J=window.jspdf&&window.jspdf.jsPDF; if(!J) return null;
+  const t=c.t instanceof Date?c.t:new Date(c.t), from=c.from instanceof Date?c.from:new Date(c.from), inC=x=>x.t>from&&x.t<=t;
+  const sales=S.sales.filter(inC), exps=S.exp.filter(e=>e.arka&&inC(e)), advs=S.ledger.filter(e=>e.type==='avans'&&e.arka!==false&&inC(e));
+  const house=S.house.filter(inC), owner=S.exp.filter(e=>!e.arka&&inC(e));
+  const earned=c.cash+c.card, out=c.out||0, adv=c.adv||0, net=earned-out-adv;
+  const doc=new J({unit:'pt',format:'a4'}), W=595.28, L=48, Rr=W-48, TW=Rr-L; let y=48;
+  const ink=[17,24,39], mute=[107,114,128], line=[229,231,235], green=[22,163,74], red=[229,72,77];
+  const dD=d=>isoD(d).split('-').reverse().join('.');
+  const txt=(s,x,yy,o={})=>{ doc.setFont('helvetica',o.b?'bold':'normal'); doc.setFontSize(o.s||10); doc.setTextColor(...(o.c||ink)); doc.text(String(s),x,yy,{align:o.a||'left'}); };
+  try{ doc.addImage(LOGO,'PNG',L,y,125,30); }catch(e){ txt("n'Qender",L,y+22,{s:20,b:1}); }
+  txt('Mbyllja e ditës',Rr,y+12,{s:14,b:1,a:'right'}); txt(`${DAY_LONG[dow(t)].replace(/^e /,'E ')} ${dD(t)} · ${hm(from)}–${hm(t)} · ${c.by||''}`,Rr,y+28,{s:9,c:mute,a:'right'});
+  y+=52; doc.setDrawColor(...line); doc.line(L,y,Rr,y); y+=18;
+  doc.setFillColor(243,244,246); doc.roundedRect(L,y,TW,92,8,8,'F');
+  txt('Bari fitoi sot',L+18,y+24,{s:11,c:mute}); txt(fmt(earned),L+18,y+60,{s:32,b:1});
+  txt(`Kesh ${fmt(c.cash)}`,Rr-18,y+34,{s:11,a:'right'}); txt(`Kartelë ${fmt(c.card)}`,Rr-18,y+52,{s:11,a:'right'}); txt(`${sales.length} fatura`,Rr-18,y+70,{s:10,c:mute,a:'right'});
+  y+=106;
+  const bw=(TW-20)/3; [['Blerje nga arka',`- ${fmt(out)}`,`${exps.length} blerje`],['Avanse nga arka',`- ${fmt(adv)}`,advs.map(e=>e.who).join(', ')||'asnjë'],['Mbetja e ditës',fmt(net),'fitoi - blerje - avanse']].forEach(([l,v,sub],i)=>{
+    const x=L+i*(bw+10), dark=i===2; doc.setFillColor(...(dark?ink:[243,244,246])); doc.roundedRect(x,y,bw,66,8,8,'F');
+    txt(l,x+12,y+18,{s:9,c:dark?[199,203,211]:mute}); txt(v,x+12,y+40,{s:16,b:1,c:dark?[255,255,255]:ink}); txt(sub,x+12,y+56,{s:8,c:dark?[199,203,211]:mute}); });
+  y+=88;
+  const table=(title,cols,rows,bold)=>{
+    txt(title,L,y,{s:12,b:1}); y+=14;
+    if(cols.some(c=>c.h)){ doc.setFillColor(243,244,246); doc.rect(L,y,TW,20,'F'); let x=L; cols.forEach(c=>{ txt(c.h,c.r?x+c.w-6:x+6,y+13,{s:8.5,b:1,c:mute,a:c.r?'right':'left'}); x+=c.w; }); y+=20; }
+    if(!rows.length){ txt('Asgjë',L+6,y+14,{s:9,c:mute}); y+=24; }
+    rows.forEach((r,ri)=>{ if(y>770){ doc.addPage(); y=48; } let x=L; const b=bold&&bold.includes(ri); cols.forEach((c,i)=>{ let v=String(r[i]); doc.setFontSize(9.5); while(doc.getTextWidth(v)>c.w-12&&v.length>3) v=v.slice(0,-2); txt(v,c.r?x+c.w-6:x+6,y+13,{s:9.5,b:b||c.b,a:c.r?'right':'left',c:r.col&&i===cols.length-1?r.col:ink}); x+=c.w; }); y+=18; doc.setDrawColor(...line); doc.line(L,y,Rr,y); });
+    y+=16;
+  };
+  const dr=['Diferenca',Math.abs(c.diff)<0.005?'Në rregull':(c.diff>0?'Tepricë ':'Mungojnë ')+fmt(Math.abs(c.diff))]; dr.col=Math.abs(c.diff)<0.005?green:red;
+  table('Arka',[{h:'',w:TW-160},{h:'',w:160,r:1}],[['Fondi i fillimit',fmt(c.float)],['+ Shitje me kesh',fmt(c.cash)],['- Blerje nga arka',fmt(out)],['- Avanse nga arka',fmt(adv)],['Duhet të jenë në arkë',fmt(c.expected)],['U numërua',fmt(c.counted)],dr,['Lënë për nesër',fmt(c.left)],['Merr pronari',fmt(c.taken)]],[4,8]);
+  const cq={}; sales.forEach(x=>x.lines.forEach(l=>{ const k=M[l.id]?normCat(M[l.id].c):'Të tjera'; const b=cq[k]||(cq[k]={q:0,v:0}); b.q+=l.q; b.v+=priceOf(l.id)*l.q; }));
+  const cats=[...CATS.map(x=>x[0]),'Të tjera'].filter(k=>cq[k]);
+  table('Shitjet sipas kategorisë',[{h:'Kategoria',w:TW-200},{h:'Sasia',w:80,r:1},{h:'Shuma',w:120,r:1,b:1}],cats.map(k=>[k,cq[k].q,fmt(cq[k].v)]));
+  if(exps.length) table('Blerjet nga arka',[{h:'Ora',w:60},{h:'Çka',w:TW-280},{h:'Kush',w:100},{h:'Shuma',w:120,r:1,b:1}],exps.map(e=>[hm(e.t),e.note||e.cat,e.by||'',fmt(e.amount)]));
+  const other=[]; if(house.length) other.push([`Nga shtëpia (${house.length} herë, pa pagesë)`,fmt(sum(house,x=>x.total))]); if(owner.length) other.push(['Paguar nga xhepi i pronarit (jo nga arka)',fmt(sum(owner,e=>e.amount))]);
+  if(other.length) table('Të tjera',[{h:'',w:TW-160},{h:'',w:160,r:1}],other);
+  const N=doc.getNumberOfPages(); for(let i=1;i<=N;i++){ doc.setPage(i); txt(`n'Qender · Mbyllja e ditës · ${dD(t)}`,L,820,{s:8,c:mute}); txt(`Faqe ${i} / ${N}`,Rr,820,{s:8,c:mute,a:'right'}); }
+  return doc;
+}
+async function downloadClosePDF(c){
+  const doc=closePDF(c); if(!doc){ toast('PDF nuk mund të krijohet tani. Provo përsëri.'); return; }
+  const t=c.t instanceof Date?c.t:new Date(c.t);
+  if(await saveFile(`nQender-mbyllja-${isoD(t)}.pdf`,doc.output('arraybuffer'))) toast('Raporti i ditës u shkarkua');
 }
 function printClose(c){
   const el=document.getElementById('prt'); if(!el) return;
@@ -1942,9 +2032,9 @@ function printClose(c){
   sales.forEach(x=>x.lines.forEach(l=>{ const k=M[l.id]?normCat(M[l.id].c):'Të tjera'; const b=cq[k]||(cq[k]={q:0,v:0}); b.q+=l.q; b.v+=priceOf(l.id)*l.q; }));
   const cats=[...CATS.map(x=>x[0]),'Të tjera'].filter(k=>cq[k]);
   el.innerHTML=`<img src="${LOGO}" alt=""><div class="pc"><b>MBYLLJA E DITËS</b></div><div class="pc">${t.toLocaleDateString('sq-AL')} · ${hm(t)} · ${esc(c.by||'')}</div><hr>
+    <div class="pr pt"><span>BARI FITOI SOT</span><span>${fmt(c.cash+c.card)}</span></div><div class="pr"><span>Kesh / Kartelë</span><span>${fmt(c.cash)} / ${fmt(c.card)}</span></div><div class="pr"><span>- Blerje nga arka</span><span>${fmt(c.out||0)}</span></div><div class="pr"><span>- Avanse nga arka</span><span>${fmt(c.adv||0)}</span></div><div class="pr pt"><span>MBETJA E DITËS</span><span>${fmt(c.cash+c.card-(c.out||0)-(c.adv||0))}</span></div><hr><div class="pc"><b>ARKA</b></div>
     <div class="pr"><span>Fondi i fillimit</span><span>${fmt(c.float)}</span></div><div class="pr"><span>+ Shitje me kesh</span><span>${fmt(c.cash)}</span></div><div class="pr"><span>- Blerje nga arka</span><span>${fmt(c.out)}</span></div>${c.sout?`<div class="pr"><span>- Mall nga arka</span><span>${fmt(c.sout)}</span></div>`:''}${c.adv?`<div class="pr"><span>- Avanse</span><span>${fmt(c.adv)}</span></div>`:''}<hr>
     <div class="pr"><span>Duhet në arkë</span><span>${fmt(c.expected)}</span></div><div class="pr"><span>Numëruar</span><span>${fmt(c.counted)}</span></div><div class="pr pt"><span>Diferenca</span><span>${fmt(c.diff)}</span></div><hr>
-    <div class="pr"><span>Shitje me kartelë</span><span>${fmt(c.card)}</span></div><div class="pr"><span>Xhiro gjithsej</span><span>${fmt(c.cash+c.card)}</span></div><hr>
     <div class="pr"><span>Lënë për nesër</span><span>${fmt(c.left)}</span></div><div class="pr pt"><span>Merr pronari</span><span>${fmt(c.taken)}</span></div>${cats.length?`<hr><div class="pc"><b>SHITJET SIPAS KATEGORISË</b></div>${cats.map(k=>`<div class="pr"><span>${esc(k)} · ${cq[k].q} copë</span><span>${fmt(cq[k].v)}</span></div>`).join('')}<div class="pr"><span>Fatura</span><span>${sales.length}</span></div>`:''}`;
   doPrint();
 }
@@ -1953,7 +2043,7 @@ function doClose(){
   const left=S.leftFloat!=null?S.leftFloat:50, diff=Math.round((cnt-D.expected)*100)/100;
   const c={id:'c'+Date.now(),from:D.from,t,float:D.float,cash:D.cash,card:D.card,out:D.out,adv:D.adv,sout:D.sout,expected:D.expected,counted:cnt,diff,left,taken:Math.max(0,cnt-left),by:S.staff};
   closings().push(c); saveClose(); S.counted=null; S.leftFloat=null; S.floatOverride=null;
-  printClose(c);
+  printClose(c); setTimeout(()=>downloadClosePDF(c),400);
   render(); scrollTo(0,0);
   toast(Math.abs(diff)<0.005?'Dita u mbyll · arka përputhet':`Dita u mbyll · ${diff>0?'tepricë':'mungojnë'} ${fmt(Math.abs(diff))}`);
 }
@@ -2439,6 +2529,8 @@ document.addEventListener('click',e=>{
   if(d.reprint){ const c=closings().find(x=>x.id===d.reprint); if(c){ printClose(c); toast('Raporti i ditës u dërgua në printer'); } return; }
   if(d.prt){ CFG.print=d.prt==='1'; saveCfg(); render(); toast(CFG.print?'Printimi u aktivizua':'Pa printim · gjithçka digjitale'); return; }
   if(d.act==='closeday'){ doClose(); return; }
+  if(d.act==='terr'){ S.terr=!S.terr; render(); return; }
+  if(d.cpdf){ const c=closings().find(x=>x.id===d.cpdf); if(c) downloadClosePDF(c); return; }
   if(d.act==='qexp'){ S.qsrc='arka'; qexpModal(); return; }
   if(d.qcat){ S.qcat=d.qcat; qexpModal(); const a=document.getElementById('qx-amt'); if(a){ a.focus(); a.select(); } return; }
   if(d.act==='qexpok'){
