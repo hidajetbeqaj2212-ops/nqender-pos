@@ -77,11 +77,15 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .t.free .meta{margin-top:auto}
 .t.open{background:var(--blue); color:#fff}
 /* floor plan: tables drawn as tables, laid out like the room (3 left above the bar, the rest on the right) */
-.floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; background:var(--card); border-radius:22px; padding:10px 22px 0; box-shadow:var(--sh); max-width:620px}
-.fcol{display:flex; flex-direction:column; align-items:center; gap:4px; padding-bottom:10px} .fcol.l{padding-bottom:0}
+.floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; background:var(--card); border-radius:22px; padding:10px 22px 0; box-shadow:var(--sh); --z:1}
+.fcol{display:flex; flex-direction:column; align-items:center; gap:calc(14px * var(--z) - 8px); padding-bottom:10px} .fcol.l{padding-bottom:0; justify-content:space-evenly}
+.fcol.l .fbar{margin-top:16px}
 .fcol.l{justify-content:flex-start}
-.fbar{margin-top:auto; align-self:stretch; margin-left:-22px; height:84px; border-radius:0 14px 0 20px; background:#2b2f36; color:#fff; display:grid; place-items:center; font-weight:800; letter-spacing:.02em}
-.ft{position:relative; width:112px; height:86px; flex:none; -webkit-tap-highlight-color:transparent}
+.fbar{margin-top:auto; align-self:stretch; margin-left:-22px; height:calc(84px * var(--z)); border-radius:0 14px 0 20px; background:#2b2f36; color:#fff; display:grid; place-items:center; font-weight:800; letter-spacing:.02em}
+.ft{position:relative; width:112px; height:86px; flex:none; zoom:var(--z); -webkit-tap-highlight-color:transparent}
+.ft .rb2{position:absolute; right:2px; top:4px; display:flex; align-items:center; gap:2px; background:var(--ink); color:#fff; font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 6px 2px 4px; z-index:1}
+.ft .rb2 svg{width:11px; height:11px}
+.ft .nw{position:absolute; left:2px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--orange); border:2px solid var(--card); z-index:1}
 .ft .ch{position:absolute; background:#d6dbe2; border-radius:7px; transition:background .15s}
 .ft .c1,.ft .c2{width:30px; height:10px; left:41px} .ft .c1{top:1px} .ft .c2{bottom:1px}
 .ft .c3,.ft .c4{width:10px; height:30px; top:28px} .ft .c3{left:12px} .ft .c4{right:12px}
@@ -95,7 +99,8 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .ft.sel .top{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
 .ft.open.sel .top{background:var(--blue-2)}
 .ft.dim{opacity:.28}
-.terr{margin-top:14px; max-width:620px}
+.terr{margin-top:14px}
+@media (min-width:721px) and (max-width:1180px){ .split>div>.th h1,.split>div>.th .th-r{display:none} }
 .terr-h{width:100%; display:flex; align-items:center; gap:10px; background:var(--card); border-radius:14px; padding:14px 18px; box-shadow:var(--sh); font-weight:700; text-align:left}
 .terr-h small{color:var(--mute); font-weight:600}
 .terr-h .chev{margin-left:auto; transition:transform .2s} .terr-h[aria-expanded="true"] .chev{transform:rotate(180deg)}
@@ -109,7 +114,7 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .clh-rows>div:last-child{border:0}
 .clh-rows .net{font-size:18px; font-weight:800; padding-top:12px}
 .clh-rows .net b{color:var(--green)}
-@media (max-width:720px){ .cl-hero{grid-template-columns:1fr; gap:10px} .clh-main b{font-size:36px} .floor{gap:6px 10px; padding:10px 10px 0} .fbar{margin-left:-10px} .ft{transform:scale(.86); margin:-7px 0} }
+@media (max-width:720px){ .cl-hero{grid-template-columns:1fr; gap:10px} .clh-main b{font-size:36px} .floor{gap:6px 10px; padding:10px 10px 0} .fbar{margin-left:-10px}  }
 .t.bill{background:var(--orange); color:#fff}
 .t.open .st,.t.bill .st{background:rgba(255,255,255,.22); color:#fff}
 .t.open .meta,.t.bill .meta,.t.open .no,.t.bill .no{color:rgba(255,255,255,.8)}
@@ -1227,7 +1232,7 @@ function tablesView(){
   };
   const F=(k,l)=>`<button class="f" data-filter="${k}" aria-pressed="${S.filter===k}">${l}<em>${c[k]}</em></button>`;
   const ft=t=>{ const o=S.orders[t.id], st=status(t.id);
-    return `<button class="ft ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?' · '+fmt(total(o)):' · e lirë'}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b>${o?`<em>${fmt(total(o))}</em><small>${dur(o)}</small>`:''}</span></button>`; };
+    return `<button class="ft ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?' · '+fmt(total(o)):' · e lirë'}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i>${o&&savedRounds(o)?`<span class="rb2" title="${savedRounds(o)} raunde">${I.repeat}${savedRounds(o)}</span>`:''}${o&&unsent(o)?'<span class="nw" title="Porosi e pa dërguar"></span>':''}<span class="top"><b>${Number(t.n)}</b>${o?`<em>${fmt(total(o))}</em><small>${dur(o)}</small>`:''}</span></button>`; };
   const ins=TABLES.filter(t=>t.z==='Brenda'), FL=Math.min(3,Math.floor(ins.length/2));
   const ter=TABLES.filter(t=>t.z==='Terasa'), terBusy=ter.filter(t=>S.orders[t.id]).length, terList=ter.filter(t=>show(t.id));
   const zones=`<section class="zone"><div class="floor"><div class="fcol l">${ins.slice(0,FL).map(ft).join('')}<div class="fbar">Bari</div></div><div class="fcol">${ins.slice(FL).map(ft).join('')}</div></div></section>`
@@ -1259,7 +1264,7 @@ function detail(){
         <div class="stat"><span>Nga shtëpia</span><b>${fmt(sum(th,x=>x.total))}</b></div>
         <div class="stat"><span>Të zëna</span><b>${open.length} / ${CFG.inside+CFG.terrace}</b></div>
       </div>
-      ${(()=>{ const D=drawer(); return `<button class="qline" data-act="qexp"><span>${I.cart}Blerë nga arka</span><b>${fmt(D.out)}</b></button>
+      ${(()=>{ const D=drawer(); return `<button class="qline" data-act="qexp"><span>${I.cart}Blerë nga arka</span><b>${fmt(D.out)}</b></button><button class="qline" data-open="take"><span>${I.bag}Merr me veti</span><b>${S.orders.take?fmt(total(S.orders.take)):''}</b></button>
 `; })()}
       <div class="act pb"><h3>Faturat e fundit</h3>${ts.length?ts.slice().reverse().slice(0,6).map(s=>`<div><span>${hm(s.t)} · ${tname(s.table)}</span><b>${fmt(s.total)}</b></div>`).join(''):'<div><span>Ende asnjë faturë sot</span></div>'}</div>
     </aside>`;
@@ -1545,11 +1550,19 @@ function adminView(){
     </div>
   </div>`;
 }
+function fitFloor(){
+  const f=document.querySelector('.floor'); if(!f) return;
+  const top=f.getBoundingClientRect().top+scrollY, n=Math.max(1,f.querySelectorAll('.fcol:not(.l) .ft').length);
+  const byH=(innerHeight-top-20)/(n*94+20), byW=(f.clientWidth-70)/(2*112+40);
+  f.style.setProperty('--z',Math.max(innerWidth>720?1:.78,Math.min(1.75,byH,byW)).toFixed(3));
+}
+addEventListener('resize',()=>{ clearTimeout(fitFloor.t); fitFloor.t=setTimeout(fitFloor,80); });
 function render(){ try{ hideTip(); }catch(e){}
   const v=S.view==='tables'?tablesView():S.view==='order'?orderView():S.view==='house'?houseView():S.view==='stock'?stockView():OFFICE.includes(S.view)?(S.admin?officeNav()+({admin:adminView,pay:payView,exp:expView,cal:calView,sum:sumView,close:closeView})[S.view]():lockView('Zyra','Kalendari, shpenzimet, pagat dhe pasqyrat janë vetëm për pronarin. Shkruaj PIN-in.')):reportView();
   const bar=S.view==='order'&&S.orders[S.table];
   root.className='v-'+S.view;
   root.innerHTML=topBar()+`<div class="wrap ${bar?'has-bar':''}">${v}</div>`;
+  fitFloor();
   const q=document.getElementById('q');
   if(q&&S.q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
 }
