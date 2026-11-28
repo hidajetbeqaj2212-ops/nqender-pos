@@ -85,7 +85,7 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .t.free .meta{margin-top:auto}
 .t.open{background:var(--blue); color:#fff}
 /* floor plan: tables drawn as tables, laid out like the room (3 left above the bar, the rest on the right) */
-.floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; background:var(--card); border-radius:22px; padding:14px 40px 0; box-shadow:var(--sh); --z:1}
+.floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; background:var(--card); border-radius:22px; padding:14px 40px 0; box-shadow:var(--sh); --z:1; max-width:calc(440px * var(--z)); margin:0 auto}
 .fcol{display:flex; flex-direction:column; align-items:stretch; gap:calc(14px * var(--z) - 8px); padding-bottom:10px} .fcol.l{padding-bottom:0}
 .fr{display:flex; align-items:center; text-align:left; -webkit-tap-highlight-color:transparent}
 .fcol:not(.l) .fr{justify-content:flex-end}
@@ -117,7 +117,7 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .ft.bill .top{background:var(--orange); border-color:var(--orange); color:#fff} .ft.bill .ch{background:#f7b98f}
 .fr.sel .top{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
 .fr.open.sel .top{background:var(--blue-2)}
-.terr{margin-top:14px}
+.terr{margin-top:14px; max-width:calc(440px * var(--z)); margin-left:auto; margin-right:auto}
 @media (min-width:721px) and (max-width:1180px){ .split>div>.th h1,.split>div>.th .th-r{display:none} }
 .terr-h{width:100%; display:flex; align-items:center; gap:10px; background:var(--card); border-radius:14px; padding:14px 18px; box-shadow:var(--sh); font-weight:700; text-align:left}
 .terr-h small{color:var(--mute); font-weight:600}
@@ -1558,8 +1558,8 @@ function adminView(){
 function fitFloor(){
   const f=document.querySelector('.floor'); if(!f) return;
   const top=f.getBoundingClientRect().top+scrollY, n=Math.max(1,f.querySelectorAll('.fcol:not(.l) .ft').length);
-  const byH=(innerHeight-top-20)/(n*94+24), byW=((f.clientWidth-90)/2)/(112+40);
-  f.style.setProperty('--z',Math.max(innerWidth>720?1:.78,Math.min(1.75,byH,byW)).toFixed(3));
+  const byH=(innerHeight-top-20)/(n*94+24), byW=(f.parentElement.clientWidth-80)/(2*112+120);
+  const z=Math.max(innerWidth>720?1:.78,Math.min(1.75,byH,byW)).toFixed(3); f.style.setProperty('--z',z); document.documentElement.style.setProperty('--z',z);
 }
 addEventListener('resize',()=>{ clearTimeout(fitFloor.t); fitFloor.t=setTimeout(fitFloor,80); });
 function render(){ try{ hideTip(); }catch(e){}
