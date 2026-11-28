@@ -94,7 +94,7 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .ft .pill{position:absolute; left:50%; bottom:-3px; transform:translateX(-50%); z-index:2; white-space:nowrap; display:flex; align-items:baseline; gap:5px; background:var(--ink); color:#c9ced6; font-size:11px; font-weight:600; border-radius:9px; padding:4px 9px} .ft .pill b{color:#fff; font-size:13px; font-weight:800}
 .fr.bill .pill b{color:#ffd2b5}
 .ft .nw{position:absolute; right:22px; top:10px; width:13px; height:13px; border-radius:50%; background:var(--orange); border:2.5px solid var(--card); z-index:2}
-.fr .tag{display:flex; flex-direction:column; gap:1px; white-space:nowrap; min-width:0; line-height:1.2; font-size:calc(13px * var(--z)); color:var(--ink-2); font-weight:600}
+.fr .tag{display:none; flex-direction:column; gap:1px; white-space:nowrap; min-width:0; line-height:1.2; font-size:calc(13px * var(--z)); color:var(--ink-2); font-weight:600}
 .fr .tag b{font-size:calc(19px * var(--z)); font-weight:800; color:var(--ink)}
 .fr .tag small{font-size:calc(12px * var(--z)); color:var(--mute); font-weight:600}
 .fr .tag em{font-style:normal; color:var(--orange); font-weight:800}
@@ -118,6 +118,21 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .fr.sel .top{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
 .fr.open.sel .top{background:var(--blue-2)}
 .terr{margin-top:14px; max-width:calc(440px * var(--z)); margin-left:auto; margin-right:auto}
+/* wide screens: the room is drawn sideways (long wall on top) so the tables can be big and the plan fills the screen */
+@media (min-width:721px){
+  .floor{grid-template-columns:minmax(0,1fr); grid-template-rows:1fr 1fr; gap:0; max-width:none; margin:0; padding:0; overflow:hidden}
+  .fcol{flex-direction:row; align-items:center; justify-content:space-evenly; gap:0; padding:0 12px}
+  .fcol:not(.l){order:-1}
+  .fcol:not(.l) .fr{justify-content:center}
+  .fr{flex-direction:column; gap:calc(6px * var(--z)); text-align:center}
+  .fr .tag{display:flex; align-items:center; min-height:calc(58px * var(--z))}
+  .ft .pill{display:none}
+  .fr.open .top,.fr.bill .top{justify-content:center; padding-top:0}
+  .fcol.l{padding:0 0 0 12px; align-items:stretch}
+  .ftabs{flex-direction:row; align-items:center; padding:0}
+  .fcol.l .fbar,.fbar{margin:0; width:27%; height:auto; min-height:calc(104px * var(--z)); border-radius:16px 0 22px 0; align-self:stretch}
+  .terr{max-width:none}
+}
 @media (min-width:721px) and (max-width:1180px){ .split>div>.th h1,.split>div>.th .th-r{display:none} }
 .terr-h{width:100%; display:flex; align-items:center; gap:10px; background:var(--card); border-radius:14px; padding:14px 18px; box-shadow:var(--sh); font-weight:700; text-align:left}
 .terr-h small{color:var(--mute); font-weight:600}
@@ -1237,7 +1252,7 @@ function tablesView(){
   const F=(k,l)=>`<button class="f" data-filter="${k}" aria-pressed="${S.filter===k}">${l}<em>${c[k]}</em></button>`;
   const ft=t=>{ const o=S.orders[t.id], st=status(t.id), r=o?savedRounds(o):0, u=o&&unsent(o);
     const dots=r?`<span class="dots" title="${r} ${r===1?'raund':'raunde'}">${r>5?`<i></i><i></i><i></i><i></i><i></i><em>+${r-5}</em>`:'<i></i>'.repeat(r)}</span>`:'';
-    return `<button class="fr ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?` · ${fmt(total(o))} · ${r} raunde`:' · e lirë'}"><span class="ft ${st}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b>${dots}</span>${u?'<span class="nw" title="Porosi e pa dërguar"></span>':''}${o?`<span class="pill"><b>${fmt(total(o))}</b>${dur(o)}</span>`:''}</span></button>`; };
+    return `<button class="fr ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?` · ${fmt(total(o))} · ${r} raunde`:' · e lirë'}"><span class="ft ${st}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b>${dots}</span>${u?'<span class="nw" title="Porosi e pa dërguar"></span>':''}${o?`<span class="pill"><b>${fmt(total(o))}</b>${dur(o)}</span>`:''}</span><span class="tag">${o?`<b>${fmt(total(o))}</b><span>${r} ${r===1?'raund':'raunde'} · ${dur(o)}</span><small>${esc(o.by||'')}${u?' · <em>pa dërguar</em>':''}</small>`:'<small>E lirë</small>'}</span></button>`; };
   const ins=TABLES.filter(t=>t.z==='Brenda'), FL=Math.min(3,Math.floor(ins.length/2)), NR=ins.length-FL;
   const ter=TABLES.filter(t=>t.z==='Terasa'), terBusy=ter.filter(t=>S.orders[t.id]).length, terList=ter.filter(t=>show(t.id));
   const zones=`<section class="zone"><div class="floor"><div class="fcol l"><div class="ftabs">${ins.slice(NR).reverse().map(ft).join('')}</div><div class="fbar">Bari</div></div><div class="fcol">${ins.slice(0,NR).reverse().map(ft).join('')}</div></div></section>`
@@ -1558,8 +1573,10 @@ function adminView(){
 function fitFloor(){
   const f=document.querySelector('.floor'); if(!f) return;
   const top=f.getBoundingClientRect().top+scrollY, n=Math.max(1,f.querySelectorAll('.fcol:not(.l) .ft').length);
-  const byH=(innerHeight-top-20)/(n*94+24), byW=(f.parentElement.clientWidth-80)/(2*112+120);
-  const z=Math.max(innerWidth>720?1:.78,Math.min(1.75,byH,byW)).toFixed(3); f.style.setProperty('--z',z); document.documentElement.style.setProperty('--z',z);
+  const wide=innerWidth>720, pw=f.parentElement.clientWidth;
+  const byH=wide?(innerHeight-top-(document.querySelector('.terr')?78:20))/(2*(86+70)+16):(innerHeight-top-20)/(n*94+24), byW=wide?(pw-36)/(n*120):(pw-80)/(2*112+120);
+  const z=Math.max(wide?.85:.78,Math.min(wide?2.3:1.75,byH,byW)).toFixed(3);
+  f.style.minHeight=wide?Math.max(300,innerHeight-top-(document.querySelector('.terr')?78:20))+'px':''; f.style.setProperty('--z',z); document.documentElement.style.setProperty('--z',z);
 }
 addEventListener('resize',()=>{ clearTimeout(fitFloor.t); fitFloor.t=setTimeout(fitFloor,80); });
 function render(){ try{ hideTip(); }catch(e){}
