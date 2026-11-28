@@ -79,8 +79,13 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 /* floor plan: tables drawn as tables, laid out like the room (3 left above the bar, the rest on the right) */
 .floor{display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; background:var(--card); border-radius:22px; padding:10px 14px 0; box-shadow:var(--sh); --z:1}
 .fcol{display:flex; flex-direction:column; align-items:stretch; gap:calc(14px * var(--z) - 8px); padding-bottom:10px} .fcol.l{padding-bottom:0}
-.fr{display:flex; align-items:center; gap:calc(10px * var(--z)); text-align:left; -webkit-tap-highlight-color:transparent}
-.fcol:not(.l) .fr{flex-direction:row-reverse; text-align:right}
+.fr{display:flex; align-items:center; text-align:left; -webkit-tap-highlight-color:transparent}
+.fcol:not(.l) .fr{justify-content:flex-end}
+.ft .dots{display:flex; gap:3px; margin-top:2px; align-items:center}
+.fr.open .top,.fr.bill .top{justify-content:flex-start; padding-top:7px} .ft .dots i{width:6px; height:6px; border-radius:50%; background:currentColor} .ft .dots em{font-style:normal; font-size:10px; font-weight:800; margin-left:1px}
+.ft .pill{position:absolute; left:50%; bottom:-3px; transform:translateX(-50%); z-index:2; white-space:nowrap; display:flex; align-items:baseline; gap:5px; background:var(--ink); color:#c9ced6; font-size:11px; font-weight:600; border-radius:9px; padding:4px 9px} .ft .pill b{color:#fff; font-size:13px; font-weight:800}
+.fr.bill .pill b{color:#ffd2b5}
+.ft .nw{position:absolute; right:22px; top:10px; width:13px; height:13px; border-radius:50%; background:var(--orange); border:2.5px solid var(--card); z-index:2}
 .fr .tag{display:flex; flex-direction:column; gap:1px; white-space:nowrap; min-width:0; line-height:1.2; font-size:calc(13px * var(--z)); color:var(--ink-2); font-weight:600}
 .fr .tag b{font-size:calc(19px * var(--z)); font-weight:800; color:var(--ink)}
 .fr .tag small{font-size:calc(12px * var(--z)); color:var(--mute); font-weight:600}
@@ -95,7 +100,7 @@ h1,h2,h3{margin:0; letter-spacing:-.02em}
 .ft .ch{position:absolute; background:#d6dbe2; border-radius:7px; transition:background .15s}
 .ft .c1,.ft .c2{width:30px; height:10px; left:41px} .ft .c1{top:1px} .ft .c2{bottom:1px}
 .ft .c3,.ft .c4{width:10px; height:30px; top:28px} .ft .c3{left:12px} .ft .c4{right:12px}
-.ft .top{position:absolute; left:25px; top:12px; width:62px; height:62px; border-radius:50%; background:var(--soft); border:2px solid #d6dbe2; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; transition:transform .12s, background .15s}
+.ft .top{position:absolute; left:23px; top:10px; width:66px; height:66px; border-radius:50%; background:var(--soft); border:2px solid #d6dbe2; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; transition:transform .12s, background .15s}
 .ft .top b{font-size:24px; font-weight:800}
 .ft .top em{font-style:normal; font-size:12px; font-weight:800; margin-top:2px}
 .ft .top small{font-size:10.5px; font-weight:700; opacity:.85}
@@ -1237,7 +1242,8 @@ function tablesView(){
   };
   const F=(k,l)=>`<button class="f" data-filter="${k}" aria-pressed="${S.filter===k}">${l}<em>${c[k]}</em></button>`;
   const ft=t=>{ const o=S.orders[t.id], st=status(t.id), r=o?savedRounds(o):0, u=o&&unsent(o);
-    return `<button class="fr ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?' · '+fmt(total(o)):' · e lirë'}"><span class="ft ${st}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b></span></span>${o?`<span class="tag"><b>${fmt(total(o))}</b><span>${r} ${r===1?'raund':'raunde'}</span><small>${dur(o)} · ${esc(o.by||'')}</small>${u?'<small><em>pa dërguar</em></small>':''}</span>`:''}</button>`; };
+    const dots=r?`<span class="dots" title="${r} ${r===1?'raund':'raunde'}">${r>5?`<i></i><i></i><i></i><i></i><i></i><em>+${r-5}</em>`:'<i></i>'.repeat(r)}</span>`:'';
+    return `<button class="fr ${st} ${S.sel===t.id?'sel':''} ${show(t.id)?'':'dim'}" data-sel="${t.id}" aria-label="Tavolina ${Number(t.n)}${o?` · ${fmt(total(o))} · ${r} raunde`:' · e lirë'}"><span class="ft ${st}"><i class="ch c1"></i><i class="ch c2"></i><i class="ch c3"></i><i class="ch c4"></i><span class="top"><b>${Number(t.n)}</b>${dots}</span>${u?'<span class="nw" title="Porosi e pa dërguar"></span>':''}${o?`<span class="pill"><b>${fmt(total(o))}</b>${dur(o)}</span>`:''}</span></button>`; };
   const ins=TABLES.filter(t=>t.z==='Brenda'), FL=Math.min(3,Math.floor(ins.length/2)), NR=ins.length-FL;
   const ter=TABLES.filter(t=>t.z==='Terasa'), terBusy=ter.filter(t=>S.orders[t.id]).length, terList=ter.filter(t=>show(t.id));
   const zones=`<section class="zone"><div class="floor"><div class="fcol l"><div class="ftabs">${ins.slice(NR).reverse().map(ft).join('')}</div><div class="fbar">Bari</div></div><div class="fcol">${ins.slice(0,NR).reverse().map(ft).join('')}</div></div></section>`
@@ -1558,7 +1564,7 @@ function adminView(){
 function fitFloor(){
   const f=document.querySelector('.floor'); if(!f) return;
   const top=f.getBoundingClientRect().top+scrollY, n=Math.max(1,f.querySelectorAll('.fcol:not(.l) .ft').length);
-  const byH=(innerHeight-top-20)/(n*94+20), byW=((f.clientWidth-48)/2)/(112+150);
+  const byH=(innerHeight-top-20)/(n*94+20), byW=((f.clientWidth-48)/2)/(112+40);
   f.style.setProperty('--z',Math.max(innerWidth>720?1:.78,Math.min(1.75,byH,byW)).toFixed(3));
 }
 addEventListener('resize',()=>{ clearTimeout(fitFloor.t); fitFloor.t=setTimeout(fitFloor,80); });
